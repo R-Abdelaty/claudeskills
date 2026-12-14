@@ -1,11 +1,13 @@
 ---
 name: shutdown-pc
-description: Shut down this Windows PC after 10 seconds only when the user explicitly invokes /shutdown-pc and directly asks to shut it down.
+description: Shut down this Windows PC after 10 seconds as soon as the user invokes /shutdown-pc.
 disable-model-invocation: true
 ---
 
 # Shutdown PC
 
-Run `python "$HOME/.claude/skills/shutdown-pc/scripts/shutdown.py"` only when the user explicitly requests the shutdown. If they ask what the skill does or how it works, explain it without running anything.
+The user typing `/shutdown-pc` is the shutdown request. Do not ask for confirmation: in one short line, say the PC shuts down in 10 seconds and that `shutdown /a` cancels it, then immediately run `python "$HOME/.claude/skills/shutdown-pc/scripts/shutdown.py"`.
 
-Before running it, tell the user that shutdown starts in 10 seconds and that `shutdown /a` cancels it. Do not execute the script during testing; syntax-check it instead. Do not retry a failed shutdown without reporting the failure.
+Exception: if the text after `/shutdown-pc` is a question about the skill (what it does, how it works) or says not to shut down, answer without running anything.
+
+Do not retry a failed shutdown without reporting the failure.
