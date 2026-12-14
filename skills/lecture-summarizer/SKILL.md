@@ -5,11 +5,12 @@ description: Turn attached lecture slides (PDF, or PPTX via LibreOffice) into on
 
 # Lecture summarizer
 
-Make **one local `.html` file**: a slide-style revision deck for someone who has already seen the material and has an exam soon. Three things make it good:
+Make **one local `.html` file**: a slide-style revision deck for someone who has already seen the material and has an exam soon, and who may still not understand it. Four things make it good:
 
-1. **It teaches with pictures.** Each idea gets the one diagram that makes it click, and the student can poke it.
-2. **It is uncluttered.** One idea, one picture and a few lines of text per slide.
-3. **It looks like its subject.** There is no house style and no template. Each deck is designed around its own lecture, and `history.json` keeps past looks so you can see when they start to feel the same.
+1. **It is one explanation, told in order.** Read front to back, it sounds like a good tutor taking a confused student through the topic: each slide picks up where the last one stopped, and the titles alone read as the outline of that explanation. It is not a stack of separate slides with clever headings.
+2. **It teaches with pictures.** Each idea gets the one diagram that makes it click, and the student can poke it.
+3. **It is uncluttered.** One idea, one picture and a few lines of text per slide.
+4. **It looks like its subject.** There is no house style and no template. Each deck is designed around its own lecture, and `history.json` keeps past looks so you can see when they start to feel the same.
 
 ## Defaults
 
@@ -37,6 +38,8 @@ While reading, list:
 
 Read [references/diagrams.md](references/diagrams.md). For every slide, finish this sentence: *"Students think ___, but this picture shows ___."* If you can't, the slide needs a different picture or should merge with another.
 
+Then **write the storyline before any HTML**: the slide titles in order, each with the one sentence that links it to the slide before ("Now that every set is a plain list, we can …"). Read the titles alone, top to bottom. They must read as the outline of one explanation a struggling student could follow. If a title only makes sense after looking at its diagram, or the jump from one slide to the next needs a missing step, fix the order or the wording now.
+
 ### 3. Design the look
 
 Read [references/design.md](references/design.md) and `history.json`. Decide the look from the subject, then write it down in `WORK/design.json`. Do this after the diagrams, because the look has to serve them.
@@ -58,7 +61,7 @@ It inlines everything and fails on missing figures or broken links. It also writ
 Then check it in the browser. A new deck always gets this check:
 1. Serve `WORK` with a temporary `.claude/launch.json` entry (`python -m http.server`), and open `preview.html`. Keep other entries in that file.
 2. Run `await deckCheck()` at about 1536×864, 1366×700 and 393×852. Fix what it reports.
-3. **Look at every slide.** Then run every interactive one to its **end state, down both branches**, since the final frame is where labels collide and wrong verdicts show. Check that each verdict is actually correct.
+3. **Read the titles in order** and check they still tell one connected story. **Look at every slide.** Then run every interactive one to its **end state, down both branches**, since the final frame is where labels collide and wrong verdicts show. Check that each verdict is actually correct.
 4. Check light and dark if the deck has both.
 5. Fix, rebuild and look again at what changed. Then run the build once more with `--log` to record the look in `history.json`, stop the server and remove the launch entry.
 
@@ -69,8 +72,10 @@ Give the file, what it covers and what was left out. Name the diagrams worth pla
 ## Writing the slides
 
 - **Budget:** about 80 words of text beside a diagram. If it runs over, split the slide or let the picture say it. Never repeat in text what the diagram already shows.
-- **Title:** the question the slide answers or the point it makes ("Is the DFA's language empty?"), not a topic label ("Emptiness"). The short name in the navigation can be the topic.
-- **Order on the slide:** the definition in the lecturer's wording, since it gets marked against that, then the idea in one plain sentence, then the method.
+- **Titles carry the story.** Say plainly what this slide teaches and where it sits in the sequence, in the student's own words: "Step 1: write out every set in the box as a plain list", "Now combine two sets: complement, ⊕ and ×", "Putting it together: sample question 2". Not a topic label ("Emptiness"), and not a rhetorical or clever question ("Is the statement even well-formed?"): a student skimming the titles must know what each slide is about without looking at its diagram. The short name in the navigation can be the topic.
+- **Each slide starts from the one before.** Its first sentence links back and says what this slide adds and why the student needs it now ("Most questions also say *calculate its cardinality*, so next: counting"). No slide may start cold.
+- **The words explain; the diagram shows.** The text must make sense on its own, so the student never has to decode the picture to find out what the slide is about. The diagram is where they see it happen and try it.
+- **Order on the slide:** the link from the previous slide, then the definition in the lecturer's wording (it gets marked against that), then the idea in one plain sentence, then the method.
 - **One highlighted phrase** per slide: the one to remember if everything else is forgotten.
 - **Methods are written as the exam answer**, in the exact form the student should reproduce, including the sentence that earns the last mark (why it halts, units, the conclusion).
 - **Say what the student would say.** Plain words, short sentences, no motivation paragraphs, no slogans.
@@ -81,8 +86,8 @@ Give the file, what it covers and what was left out. Name the diagrams worth pla
 
 How they look and where they sit is up to the design.
 
-- **An opening** that shows the central idea of the whole topic working, not a title card or a table of contents.
-- **The lecture's ideas**, one per slide, in an order that builds. Use as many as the material needs: about 18 for a short quiz, 8 to 14 per lecture for a midterm.
+- **An opening** that shows the central idea of the whole topic working and says, in a sentence, the route the deck will take. Not a title card or a table of contents.
+- **The lecture's ideas**, one per slide, in an order that builds: each slide uses what the earlier ones taught, and later slides refer back to them by name. Use as many as the material needs: about 18 for a short quiz, 8 to 14 per lecture for a midterm.
 - **A recipe slide** when several questions share one method: the shape of the answer, before the specific cases.
 - **Summary sheet:** one compact view of everything, plus how to tell which method a question wants.
 - **Traps:** the wrong belief beside the correction, both easy to read. No strikethrough.
