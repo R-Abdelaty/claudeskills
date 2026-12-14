@@ -1,0 +1,7 @@
+[
+ {"date": "2026-10-28", "course": "DMET 501", "topic": "Midterm, lectures 1-4", "world": "none: the old fixed template, a beige planner with pills and cards", "nav": "sidebar", "layout": "cards", "ground": "#e5e2d0", "fonts": ["Outfit"]},
+ {"date": "2026-12-12", "course": "CSEN 501", "topic": "Normalization", "world": "a relation schema, with slides as attributes in it", "nav": "strip", "layout": "paged", "ground": "#ecebe4", "fonts": ["Bahnschrift", "Segoe UI Variable Text"]},
+ {"date": "2026-12-12", "course": "Theory of computation", "topic": "Decidability, quiz 9", "world": "a Turing machine and its tape", "nav": "strip", "layout": "split", "ground": "#ffd54a", "fonts": ["Gabarito", "Figtree", "STIX Two Text"]},
+ {"date": "2026-12-13", "course": "Theory of computation", "topic": "Context-free grammars, lectures 9 and 10", "world": "a print shop's movable type: orange wooden blocks are variables still to be replaced, white sorts are finished letters", "nav": "expanding line", "layout": "stage with caption", "ground": "#1f49c8", "fonts": ["Zilla Slab", "Libre Franklin", "STIX Two Text"]},
+ {"date": "2026-12-13", "course": "CSEN 503", "topic": "Project oral, Ramy's part: storage, accounts, reliability", "world": "a mail sorting room: messages are envelopes, the ack is the return receipt of registered mail, the database is the numbered logbook", "nav": "pigeonhole rack", "layout": "wide stage over a counter, and split", "ground": "#e2a85f", "fonts": ["Saira Semi Condensed", "Atkinson Hyperlegible"]}
+]

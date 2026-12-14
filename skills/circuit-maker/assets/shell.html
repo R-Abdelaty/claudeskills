@@ -1,0 +1,392 @@
+<title>Circuit Wiring</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* A workbench reference: one drawing per part on a fixed light sheet, with the wiring list right under it. */
+:root {
+  color-scheme: light;
+  --bg: #eef1ef;
+  --panel: #ffffff;
+  --ink: #17211d;
+  --muted: #55625c;
+  --line: #cdd5d0;
+  --accent: #0b6b57;
+  --accent-soft: #d8ece6;
+  --warn-bg: #fff3df;
+  --warn-ink: #6d4300;
+  --sheet: #fbfbf8;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121816; --panel: #1b2320; --ink: #e8eeeb; --muted: #a3b0aa; --line: #35423d;
+    --accent: #5fd0b4; --accent-soft: #1d3a33; --warn-bg: #3a2c12; --warn-ink: #f6d597;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121816; --panel: #1b2320; --ink: #e8eeeb; --muted: #a3b0aa; --line: #35423d;
+  --accent: #5fd0b4; --accent-soft: #1d3a33; --warn-bg: #3a2c12; --warn-ink: #f6d597;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--body); }
+.wrap { max-width: 1160px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+#sensors { grid-template-columns: minmax(0, 1fr); }
+h1, h2, h3 { font-family: var(--body); margin: 0; text-wrap: balance; }
+h1 { font-size: 30px; font-weight: 600; line-height: 1.2; }
+h2 { font-size: 22px; font-weight: 600; line-height: 1.25; }
+h3 { font-size: 16px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.sub { color: var(--muted); margin-top: 6px; }
+code, .mono { font-family: var(--mono); font-size: .92em; }
+
+.parts { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 14px 0 0; padding: 0; }
+.parts a, .parts span { display: inline-block; padding: 5px 12px; border-radius: 6px; font-size: 14px; border: 1px solid var(--line); color: var(--muted); }
+.parts a { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 500; text-decoration: none; }
+
+.sensor { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 16px; min-width: 0; }
+.sensor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+
+.toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 3px; gap: 3px; background: var(--bg); }
+.toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.toggle label { padding: 7px 14px; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--muted); cursor: pointer; }
+.toggle input:checked + label { background: var(--accent); color: var(--panel); }
+.toggle input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.sheet { background: var(--sheet); border: 1px solid #d8d9d2; border-radius: 8px; overflow-x: auto; }
+.sheet svg { display: block; width: 100%; min-width: 860px; height: auto; font-family: var(--body); }
+figcaption { color: var(--muted); font-size: 14px; }
+
+.w { fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.casing { fill: none; stroke: #fbfbf8; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.net { transition: opacity .12s; }
+.dim .net { opacity: .14; }
+.dim .net.hi { opacity: 1; }
+.nolabels .lbl { display: none; }
+.sheetbox { position: relative; min-width: 0; }
+.labelswitch { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; background: #ffffff; border: 1px solid #b9bfb6; border-radius: 6px; color: #17211d; font-size: 13px; font-weight: 500; cursor: pointer; }
+.labelswitch input { width: 15px; height: 15px; margin: 0; accent-color: #0b6b57; cursor: pointer; }
+.labelswitch:focus-within { outline: 2px solid #0b6b57; outline-offset: 2px; }
+.pilltext { font-size: 12px; font-weight: 500; fill: #17211d; }
+.pill { fill: #ffffff; stroke: #b9bfb6; stroke-width: .8; }
+.lead { stroke: #6d756f; stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.silk { fill: #eef3fb; font-size: 12px; }
+.silkb { fill: #eef3fb; font-size: 12px; font-weight: 600; }
+.ink { fill: #17211d; font-size: 12px; }
+.inkm { fill: #55625c; font-size: 11px; }
+.wl { font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #fbfbf8; stroke-width: 4px; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .net { transition: none; } }
+
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 13px; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr { cursor: pointer; }
+tbody tr:hover, tbody tr:focus-visible, tbody tr.on { background: var(--accent-soft); outline: none; }
+.swatch { display: inline-block; width: 22px; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 8px; border: 1px solid rgba(127,127,127,.4); }
+.hint { color: var(--muted); font-size: 14px; }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; }
+.note { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; font-size: 15px; }
+.note.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: transparent; }
+.note ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+
+@media (max-width: 820px) {
+  .sheet:not(.scroll) { overflow-x: visible; }
+  .sheet:not(.scroll) svg { min-width: 0; max-width: 560px; margin: 0 auto; }
+}
+@media (max-width: 640px) {
+  .wrap { padding-block: 18px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); gap: 16px; }
+  h1 { font-size: 26px; }
+  .sensor { padding: 14px 12px; }
+  .toggle { display: flex; width: 100%; }
+  .toggle label { flex: 1; text-align: center; padding: 8px 6px; }
+  .labelswitch { top: 6px; right: 6px; padding: 4px 8px; font-size: 12px; }
+  .parts a, .parts span { font-size: 13px; padding: 4px 10px; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table, tbody, tr, td { display: block; width: 100%; }
+  tbody tr { padding: 10px; border-bottom: 1px solid var(--line); }
+  td { position: relative; padding: 2px 0 2px 76px; border: 0; }
+  td::before { content: attr(data-label); position: absolute; left: 0; top: 3px; color: var(--muted); font-size: 13px; }
+  td .swatch { display: none; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <p class="sub" id="intro"></p>
+    <ul class="parts" id="parts" aria-label="Parts on this page"></ul>
+  </header>
+  <main id="sensors" style="display:grid;gap:24px"></main>
+</div>
+
+<script>
+/* =====================================================================
+   1. DRAWING KIT. Reuse these; don't restyle them.
+   Every drawing lives in a 1120 x 760 sheet (viewBox "0 0 1120 760").
+   ===================================================================== */
+
+/* Wire colours. Power is always red, ground always near-black; signals take SIG in order. */
+const COL = {
+  v5: '#d6293e', v33: '#d6293e', vext: '#d6293e', gnd: '#20242a',
+  res: '#dcc08f', foil: '#c8834a',
+  SIG: ['#2a6fdb', '#e4820b', '#1f9d57', '#7a3fc6', '#0e9aa7', '#c8481f', '#b3308a', '#7c8a12'],
+};
+
+/* One connection. `net` ties it to its table row (same id = highlighted together).
+   `d` is an SVG path: draw it with right angles only (M x y V .. H ..). `dots` = joints/pin ends. */
+function wire(net, color, d, dots = []) {
+  return `<g class="net" data-net="${net}"><path class="casing" d="${d}"/><path class="w" stroke="${color}" d="${d}"/>` +
+    dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${color}" stroke="#fbfbf8" stroke-width="1.2"/>`).join('') + `</g>`;
+}
+/* A white tag, hidden until the reader ticks "Show labels". cx = centre, y = baseline. */
+function pill(cx, y, text) {
+  const w = text.length * 6.7 + 14;
+  return `<g class="lbl"><rect class="pill" x="${cx - w / 2}" y="${y - 13}" width="${w}" height="20" rx="4"/><text class="pilltext" x="${cx}" y="${y + 1}" text-anchor="middle">${text}</text></g>`;
+}
+/* A dashed leader line from a pill to what it names (also hidden with the labels). */
+const lead = d => `<g class="lbl"><path class="lead" d="${d}"/></g>`;
+/* Coloured text sitting on a wire, always visible. */
+const wireLabel = (x, y, color, text) => `<text class="wl" x="${x}" y="${y}" fill="${color}">${text}</text>`;
+/* Dashed ring around a header pin that another part already uses. */
+const ring = (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="#b6bcc2" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+
+/* Resistor between two points, with its real colour bands. ohms: '220', '1k', '4.7k', '10k', '1M'. */
+function resistor(net, x1, y1, x2, y2, ohms = '1k') {
+  const digit = ['#1c1c1c', '#7b4a1e', '#c8282b', '#e4820b', '#e8c51c', '#2e8b3e', '#2a6fdb', '#7a3fc6', '#8b8f93', '#f4f4f4'];
+  const m = String(ohms).trim().match(/^([\d.]+)\s*([kKmM]?)/);
+  let n = parseFloat(m ? m[1] : 1000) * (m && /k/i.test(m[2]) ? 1e3 : m && m[2] === 'M' ? 1e6 : 1);
+  let e = Math.max(0, Math.floor(Math.log10(n)) - 1), two = Math.round(n / 10 ** e);
+  if (two >= 100) { two = Math.round(two / 10); e += 1; }
+  const bands = [[digit[Math.floor(two / 10)], -14], [digit[two % 10], -6], [digit[Math.min(e, 9)], 2], ['#b8912f', 14]];
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+  return `<g class="net" data-net="${net}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8b8f93" stroke-width="2.5" stroke-linecap="round"/>
+    <g transform="translate(${mx} ${my}) rotate(${a})"><rect x="-24" y="-7.5" width="48" height="15" rx="6" fill="#dcc08f" stroke="#a78c5d" stroke-width=".8"/>
+    ${bands.map(([c, x]) => `<rect x="${x - 2}" y="-7.5" width="4" height="15" fill="${c}"/>`).join('')}</g></g>`;
+}
+
+/* A module on a PCB (sensor board, reader, driver...). Pins stick out of one edge.
+   pins: ['Vcc', 'Trig', ...], left to right. Returns { svg, pin(name) -> [x, y] at the pin tip }. */
+function module(x, y, w, h, { name, sub = '', color = '#20609f', edge = '#144475', pins = [], pitch = 30, side = 'bottom', pinLen = 30, inner = '' }) {
+  const startX = x + w / 2 - (pins.length - 1) * pitch / 2, at = {};
+  const ty = side === 'bottom' ? y + 18 : y + h / 2;   /* title clear of the pin labels */
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${color}" stroke="${edge}"/>${inner}
+    <text class="silkb" x="${x + w / 2}" y="${ty}" text-anchor="middle">${name}</text>` +
+    (sub ? `<text class="silk" x="${x + w / 2}" y="${ty + 16}" text-anchor="middle" style="font-size:11px">${sub}</text>` : '');
+  pins.forEach((p, i) => {
+    const px = startX + i * pitch;
+    if (side === 'bottom') {
+      s += `<rect x="${px - 2}" y="${y + h}" width="4" height="${pinLen}" fill="#c9b26a"/><text class="silk" x="${px}" y="${y + h - 4}" text-anchor="middle" style="font-size:11px">${p}</text>`;
+      at[p] = [px, y + h + pinLen];
+    } else {
+      s += `<rect x="${px - 2}" y="${y - pinLen}" width="4" height="${pinLen}" fill="#c9b26a"/><text class="silk" x="${px}" y="${y + 14}" text-anchor="middle" style="font-size:11px">${p}</text>`;
+      at[p] = [px, y - pinLen];
+    }
+  });
+  return { svg: s, pin: n => at[n] };
+}
+
+/* LED standing on its legs. Leg tips: anode (+, longer) [x-6, y+44], cathode [x+6, y+38]. */
+function led(net, x, y, color = '#e0434a') {
+  return `<g class="net" data-net="${net}"><line x1="${x - 6}" y1="${y + 14}" x2="${x - 6}" y2="${y + 44}" stroke="#8b8f93" stroke-width="2.5"/>
+    <line x1="${x + 6}" y1="${y + 14}" x2="${x + 6}" y2="${y + 38}" stroke="#8b8f93" stroke-width="2.5"/>
+    <path d="M${x - 11} ${y + 16} V${y} A11 11 0 0 1 ${x + 11} ${y} V${y + 16} Z" fill="${color}" stroke="#7a1c22" stroke-width=".8" opacity=".92"/>
+    <rect x="${x - 13}" y="${y + 14}" width="26" height="4" rx="1" fill="${color}" stroke="#7a1c22" stroke-width=".6"/></g>`;
+}
+/* Round buzzer, seen from above. Leg tips: + [x-6, y+r+18], - [x+6, y+r+18]. */
+function buzzer(net, x, y, r = 18) {
+  return `<g class="net" data-net="${net}"><line x1="${x - 6}" y1="${y}" x2="${x - 6}" y2="${y + r + 18}" stroke="#8b8f93" stroke-width="2.5"/>
+    <line x1="${x + 6}" y1="${y}" x2="${x + 6}" y2="${y + r + 18}" stroke="#8b8f93" stroke-width="2.5"/>
+    <circle cx="${x}" cy="${y}" r="${r}" fill="#23262a" stroke="#101214"/><circle cx="${x}" cy="${y}" r="${r * .28}" fill="#3a3e43"/>
+    <text x="${x - r - 4}" y="${y - r + 6}" text-anchor="end" class="ink" style="font-weight:600">+</text></g>`;
+}
+/* TO-92 transistor, flat side facing you. legs: names left to right, e.g. ['E','B','C'].
+   Leg tips at [x-10, y+34], [x, y+34], [x+10, y+34]. */
+function transistor(net, x, y, legs = ['E', 'B', 'C'], name = '2N2222') {
+  return `<g class="net" data-net="${net}">${[-10, 0, 10].map(dx => `<line x1="${x + dx}" y1="${y + 8}" x2="${x + dx}" y2="${y + 34}" stroke="#8b8f93" stroke-width="2.5"/>`).join('')}
+    <path d="M${x - 15} ${y + 10} V${y - 4} A15 15 0 0 1 ${x + 15} ${y - 4} V${y + 10} Z" fill="#2a2c30" stroke="#101214"/>
+    ${legs.map((l, i) => `<text class="inkm" x="${x - 10 + i * 10}" y="${y + 46}" text-anchor="middle">${l}</text>`).join('')}
+    <text class="inkm" x="${x}" y="${y - 24}" text-anchor="middle">${name}</text></g>`;
+}
+/* Push button, seen from above. Leg tips: [x-14, y+24] and [x+14, y+24] (pressed = joined). */
+function button(net, x, y) {
+  return `<g class="net" data-net="${net}"><line x1="${x - 14}" y1="${y}" x2="${x - 14}" y2="${y + 24}" stroke="#8b8f93" stroke-width="2.5"/>
+    <line x1="${x + 14}" y1="${y}" x2="${x + 14}" y2="${y + 24}" stroke="#8b8f93" stroke-width="2.5"/>
+    <rect x="${x - 18}" y="${y - 18}" width="36" height="36" rx="3" fill="#2a2c30"/><circle cx="${x}" cy="${y}" r="10" fill="#55595e"/></g>`;
+}
+
+/* Diode from (x1,y1) to (x2,y2). The silver band is at the (x2,y2) end: that end is the cathode. */
+function diode(net, x1, y1, x2, y2, name = '') {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+  return `<g class="net" data-net="${net}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8b8f93" stroke-width="2.5" stroke-linecap="round"/>
+    <g transform="translate(${mx} ${my}) rotate(${a})"><rect x="-17" y="-7" width="34" height="14" rx="3" fill="#26292d"/><rect x="9" y="-7" width="5" height="14" fill="#c9ccc9"/></g>
+    ${name ? `<text class="inkm" x="${mx}" y="${my - 12}" text-anchor="middle">${name}</text>` : ''}</g>`;
+}
+/* Small DC motor seen from the side (coreless 0716, 8520...). Lead tips: + (red) [x-8, y+h+26], - (blue) [x+8, y+h+26]. */
+function motor(net, x, y, { name = 'Motor', w = 26, h = 62 } = {}) {
+  return `<g class="net" data-net="${net}"><rect x="${x - 1.5}" y="${y - 22}" width="3" height="22" fill="#8b8f93"/>
+    <rect x="${x - 34}" y="${y - 30}" width="68" height="9" rx="4" fill="#3a3e43" opacity=".85"/>
+    <rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="5" fill="#c6cbcf" stroke="#8f959a"/>
+    <rect x="${x - w / 2}" y="${y + h - 10}" width="${w}" height="10" rx="3" fill="#2a2c30"/>
+    <line x1="${x - 8}" y1="${y + h}" x2="${x - 8}" y2="${y + h + 26}" stroke="#d6293e" stroke-width="2.5"/>
+    <line x1="${x + 8}" y1="${y + h}" x2="${x + 8}" y2="${y + h + 26}" stroke="#2a6fdb" stroke-width="2.5"/>
+    <text class="inkm" x="${x}" y="${y - 36}" text-anchor="middle">${name}</text></g>`;
+}
+/* Battery pack with two leads. Lead tips: + [x+w+30, y+h*0.3], - [x+w+30, y+h*0.7]. */
+function battery(net, x, y, { name = '1S LiPo', sub = '3.7 V', w = 120, h = 56 } = {}) {
+  const py = y + h * .3, ny = y + h * .7;
+  return `<g class="net" data-net="${net}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#d9dde0" stroke="#8f959a"/>
+    <rect x="${x + 6}" y="${y + 6}" width="${w - 12}" height="${h - 12}" rx="3" fill="#2a6fdb" opacity=".18"/>
+    <text class="ink" style="font-weight:600" x="${x + w / 2 - 6}" y="${y + h / 2}" text-anchor="middle">${name}</text>
+    <text class="inkm" x="${x + w / 2 - 6}" y="${y + h / 2 + 15}" text-anchor="middle">${sub}</text>
+    <line x1="${x + w}" y1="${py}" x2="${x + w + 30}" y2="${py}" stroke="#d6293e" stroke-width="2.5"/>
+    <line x1="${x + w}" y1="${ny}" x2="${x + w + 30}" y2="${ny}" stroke="#20242a" stroke-width="2.5"/>
+    <text class="ink" x="${x + w + 16}" y="${py - 5}" text-anchor="middle" style="font-weight:600">+</text>
+    <text class="ink" x="${x + w + 16}" y="${ny + 15}" text-anchor="middle" style="font-weight:600">−</text></g>`;
+}
+/* SOT-23 MOSFET (AO3400, SI2302...) enlarged, top view. Pin tips: G [x-12, y+30], S [x+12, y+30], D [x, y-30]. */
+function sot23(net, x, y, name = 'AO3400', pins = ['G', 'S', 'D']) {
+  return `<g class="net" data-net="${net}"><rect x="${x - 14}" y="${y + 9}" width="4" height="21" fill="#c9b26a"/><rect x="${x + 10}" y="${y + 9}" width="4" height="21" fill="#c9b26a"/>
+    <rect x="${x - 2}" y="${y - 30}" width="4" height="21" fill="#c9b26a"/>
+    <rect x="${x - 20}" y="${y - 11}" width="40" height="22" rx="2" fill="#2a2c30"/>
+    <text class="inkm" x="${x - 12}" y="${y + 42}" text-anchor="middle">${pins[0]}</text><text class="inkm" x="${x + 12}" y="${y + 42}" text-anchor="middle">${pins[1]}</text>
+    <text class="inkm" x="${x + 9}" y="${y - 20}">${pins[2]}</text>
+    <text x="${x}" y="${y + 4}" text-anchor="middle" style="font-size:9px" fill="#d4d6d4">${name}</text></g>`;
+}
+/* Solder joint where several wires meet off-board. */
+const joint = (x, y, color = '#8b8f93') => `<circle cx="${x}" cy="${y}" r="5.5" fill="${color}" stroke="#fbfbf8" stroke-width="1.5"/>`;
+
+/* Solderless breadboard: `cols` columns, rows a-e (top half) and f-j (bottom half), no power rails.
+   In one column, a-e are joined and f-j are joined. Returns { svg, hole(col, row) -> [x, y] }. */
+function makeBreadboard(x0 = 664, y0 = 228, cols = 17) {
+  const rowY = { a: 22, b: 40, c: 58, d: 76, e: 94, f: 126, g: 144, h: 162, i: 180, j: 198 };
+  const hx = c => x0 + 26 + (c - 1) * 18, hole = (c, r) => [hx(c), y0 + rowY[r]];
+  let s = `<rect x="${x0}" y="${y0}" width="${52 + (cols - 1) * 18}" height="214" rx="6" fill="#f1efe7" stroke="#c9c4b4"/>
+    <rect x="${x0 + 2}" y="${y0 + 103}" width="${48 + (cols - 1) * 18}" height="14" fill="#e2dfd3"/>`;
+  for (let c = 1; c <= cols; c++) for (const r of Object.keys(rowY)) { const [x, y] = hole(c, r); s += `<rect x="${x - 2.5}" y="${y - 2.5}" width="5" height="5" rx="1" fill="#55524a"/>`; }
+  for (const r of Object.keys(rowY)) s += `<text class="inkm" x="${x0 + 12}" y="${y0 + rowY[r] + 4}" text-anchor="middle">${r}</text>`;
+  for (let c = 1; c <= cols; c += (c === 1 ? 4 : 5)) s += `<text class="inkm" x="${hx(c)}" y="${y0 + 13}" text-anchor="middle">${c}</text>`;
+  return { svg: s, hole };
+}
+
+/* Colour key, normally at x 670, y 530. rows: [[colour, text], ...]; lines: extra notes under it. */
+function legend(x, y, rows, lines = []) {
+  return `<text class="ink" style="font-weight:600" x="${x}" y="${y}">Wire colours</text>` +
+    rows.map(([c, t], i) => `<line x1="${x}" x2="${x + 32}" y1="${y + 20 + i * 22}" y2="${y + 20 + i * 22}" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/><text class="ink" x="${x + 42}" y="${y + 24 + i * 22}">${t}</text>`).join('') +
+    lines.map((t, i) => `<text class="${i ? 'inkm' : 'ink'}" x="${x}" y="${y + 40 + rows.length * 22 + i * 20}">${t}</text>`).join('');
+}
+
+/* ---------- Terasic DE10-Lite (MAX 10) ---------- */
+/* 2x20 GPIO header. Column 1 is at the USB end; even pins on the top row, odd on the bottom. */
+const hdr = (col, row) => [110 + (col - 1) * 24, row === 'top' ? 392 : 412];
+const gpio = p => hdr(Math.ceil(p / 2), p % 2 ? 'bottom' : 'top');   /* header pin number 1-40 -> [x, y] */
+/* Small silk tag next to a header pin: "pin 2 · W10". */
+const pinTag = (p, text) => { const [x] = gpio(p); return p % 2 ? `<text class="silk" x="${x}" y="445" text-anchor="middle">${text}</text>` : `<text class="silk" x="${x + 8}" y="371">${text}</text>`; };
+/* The board, bottom-left of the sheet (x 18-622, y 360-740). hex: 6 characters shown on HEX5..HEX0. */
+function de10({ hex = ['', '', '', '', '', ''], hexNote = '', ledsOn = [], ledNote = '' } = {}) {
+  let s = `<rect x="18" y="468" width="40" height="74" rx="3" fill="#b6bcc2" stroke="#7f858b"/>
+    <rect x="566" y="446" width="56" height="100" rx="4" fill="#29405f" stroke="#172638"/>
+    <rect x="40" y="360" width="560" height="380" rx="8" fill="#1b3f8c" stroke="#112a60"/>
+    <rect x="92" y="374" width="492" height="56" rx="3" fill="#16181b"/><rect x="98" y="380" width="480" height="44" rx="2" fill="#26292d"/>`;
+  for (let c = 1; c <= 20; c++) for (const r of ['top', 'bottom']) { const [x, y] = hdr(c, r); s += `<rect x="${x - 3.5}" y="${y - 3.5}" width="7" height="7" fill="#c9b26a"/>`; }
+  s += `<text class="silk" x="340" y="458">2x20 GPIO: pin 1 is at the USB end</text>
+    <rect x="130" y="466" width="200" height="12" fill="#16181b"/><rect x="345" y="466" width="150" height="12" fill="#16181b"/>
+    <text class="silk" x="130" y="494">Arduino connector</text>
+    <rect x="72" y="502" width="86" height="82" fill="#2a2c30"/><text class="silk" x="115" y="547" text-anchor="middle">USB-Blaster</text>
+    <rect x="72" y="600" width="120" height="40" fill="#2a2c30"/><text class="silk" x="132" y="625" text-anchor="middle">SDRAM</text>
+    <rect x="250" y="502" width="136" height="136" rx="3" fill="#2a2c30"/><text class="silkb" x="318" y="564" text-anchor="middle">MAX 10</text>
+    <text class="silk" x="318" y="582" text-anchor="middle" style="font-size:11px">10M50DAF484C7G</text>
+    <text class="silkb" x="400" y="520" style="font-size:18px">DE10-Lite</text>
+    <circle cx="540" cy="580" r="11" fill="#2a2c30"/><circle cx="540" cy="622" r="11" fill="#2a2c30"/>
+    <text class="silk" x="520" y="584" text-anchor="end">KEY0</text><text class="silk" x="520" y="626" text-anchor="end">KEY1</text>`;
+  hex.forEach((d, i) => { const x = 60 + i * 42; s += `<rect x="${x}" y="660" width="38" height="62" rx="2" fill="#c9ccc9"/><text x="${x + 19}" y="706" text-anchor="middle" style="font:500 36px var(--mono)" fill="#c0262e">${d}</text>`; });
+  if (hexNote) s += `<text class="silk" x="60" y="652">${hexNote}</text>`;
+  for (let i = 0; i < 10; i++) {
+    const x = 330 + i * 26, on = ledsOn.includes(9 - i);   /* LEDR9 is on the left */
+    s += `<rect x="${x + 4}" y="660" width="10" height="6" fill="${on ? '#e0434a' : '#6d2a2d'}"/><rect x="${x}" y="676" width="18" height="46" rx="2" fill="#23262a"/><rect x="${x + 4}" y="704" width="10" height="14" fill="#d4d6d4"/>`;
+  }
+  if (ledNote) s += `<text class="silk" x="592" y="652" text-anchor="end">${ledNote}</text>`;
+  return s;
+}
+
+/* ---------- Any other board: a plain PCB with one row of header pins along its top edge ----------
+   pins: ['5V','GND','D2',...]. Returns { svg, pin(name) -> [x, y] }. Use it for Arduino, ESP32, Pi, etc. */
+function devBoard(x, y, w, h, { name, sub = '', color = '#1f6f8b', edge = '#134b5f', pins = [], pitch = 36 }) {
+  return module(x, y, w, h, { name, sub, color, edge, pins, pitch, side: 'top', pinLen: 14 });
+}
+
+/*__CIRCUIT__*/
+
+/* =====================================================================
+   3. PAGE. Don't edit below.
+   ===================================================================== */
+document.getElementById('title').textContent = PAGE.title;
+document.getElementById('intro').textContent = PAGE.intro;
+document.getElementById('parts').innerHTML =
+  SECTIONS.map(s => `<li><a href="#${s.id}">${s.name}</a></li>`).join('') +
+  PAGE.planned.map(p => `<li><span>${p}: not wired yet</span></li>`).join('');
+
+const host = document.getElementById('sensors');
+SECTIONS.forEach(s => {
+  const sec = document.createElement('section');
+  sec.className = 'sensor'; sec.id = s.id;
+  const keys = Object.keys(s.views);
+  sec.innerHTML = `
+    <div class="sensor-head"><div><h2>${s.name}</h2><p class="sub">${s.job}</p></div>
+      <div class="toggle" role="radiogroup" aria-label="Wiring version" ${keys.length > 1 ? '' : 'hidden style="display:none"'}>
+        ${keys.map((k, i) => `<input type="radio" name="${s.id}-view" id="${s.id}-${k}" value="${k}" ${i ? '' : 'checked'}><label for="${s.id}-${k}">${s.views[k].label}</label>`).join('')}
+      </div></div>
+    <figure><div class="sheetbox"><div class="sheet"><svg class="nolabels" viewBox="0 0 1120 760" role="img" aria-label="${s.aria}"></svg></div>
+      <label class="labelswitch" for="${s.id}-labels"><input type="checkbox" id="${s.id}-labels">Show labels</label></div><figcaption></figcaption></figure>
+    <div class="tablewrap"><table><thead><tr><th>From</th><th>Through</th><th>To</th></tr></thead><tbody></tbody></table></div>
+    <p class="hint">Hover over or tap a row to highlight that part in the drawing. Tick Show labels to add the white tags.</p>
+    <div class="notes">${s.notes || ''}</div>`;
+  host.appendChild(sec);
+
+  const svg = sec.querySelector('svg'), sheet = sec.querySelector('.sheet'), cap = sec.querySelector('figcaption'), body = sec.querySelector('tbody');
+  let pinned = null;
+  const highlight = net => {
+    svg.classList.toggle('dim', !!net);
+    svg.querySelectorAll('.net').forEach(n => n.classList.toggle('hi', n.dataset.net === net));
+  };
+  const phone = window.matchMedia('(max-width: 820px)');
+  const drawSvg = v => {
+    const usePhone = phone.matches && v.drawPhone;
+    sheet.classList.toggle('scroll', !v.drawPhone);
+    svg.setAttribute('viewBox', usePhone ? (v.phoneBox || '0 0 400 890') : '0 0 1120 760');
+    svg.innerHTML = usePhone ? v.drawPhone() : v.draw();
+  };
+  phone.addEventListener('change', () => {
+    drawSvg(s.views[sec.querySelector('.toggle input:checked').value]);
+    highlight(pinned ? pinned.dataset.net : null);
+  });
+  const show = k => {
+    const v = s.views[k];
+    drawSvg(v); cap.textContent = v.caption || ''; pinned = null; highlight(null);
+    body.innerHTML = v.rows.map(([net, col, a, b, c]) =>
+      `<tr tabindex="0" data-net="${net}"><td data-label="From">${a}</td><td data-label="Through"><span class="swatch" style="background:${col}"></span>${b}</td><td data-label="To">${c}</td></tr>`).join('');
+    body.querySelectorAll('tr').forEach(tr => {
+      tr.addEventListener('mouseenter', () => { if (!pinned) highlight(tr.dataset.net); });
+      tr.addEventListener('mouseleave', () => { if (!pinned) highlight(null); });
+      tr.addEventListener('focus', () => { if (!pinned) highlight(tr.dataset.net); });
+      tr.addEventListener('blur', () => { if (!pinned) highlight(null); });
+      tr.addEventListener('click', () => {
+        const same = pinned === tr;
+        body.querySelectorAll('tr').forEach(r => r.classList.remove('on'));
+        pinned = same ? null : tr;
+        if (pinned) tr.classList.add('on');
+        highlight(pinned ? tr.dataset.net : null);
+      });
+    });
+  };
+  sec.querySelectorAll('.toggle input').forEach(i => i.addEventListener('change', () => show(i.value)));
+  sec.querySelector('.labelswitch input').addEventListener('change', e => svg.classList.toggle('nolabels', !e.target.checked));
+  show(keys[0]);
+});
+</script>
