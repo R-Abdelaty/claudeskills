@@ -13,6 +13,7 @@ This repo syncs my custom Claude skills between my laptop and my home PC.
 | [lazy](skills/lazy/SKILL.md) | Makes code look hand-written by a slightly lazy human |
 | [lecture-explainer](skills/lecture-explainer/SKILL.md) | Turns a lecture and its solved assignments into one study page |
 | [lecture-summarizer](skills/lecture-summarizer/SKILL.md) | Turns lecture slides into an interactive HTML revision deck |
+| [nspmail](skills/nspmail/SKILL.md) | Tells me if the NspMail watcher is running and starts it if it isn't |
 | [polish](skills/polish/SKILL.md) | Applies my simplicity standard to a design or build |
 | [print](skills/print/SKILL.md) | Makes printable PDFs of exams and worksheets with room to write answers |
 | [shutdown-pc](skills/shutdown-pc/SKILL.md) | Shuts down the PC after 10 seconds |
@@ -37,6 +38,7 @@ Extra setup:
   ```
   python "C:/Users/<username>/.claude/skills/brainrot/scripts/brainrot.py" --hook
   ```
+- **nspmail** only works on the PC that has the NspMail project set up. If the project is in another folder, set `NSPMAIL_DIR` to it. Run the watcher on one PC only, or authors could get everything twice.
 
 ## Get the latest skills
 
