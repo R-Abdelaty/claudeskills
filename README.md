@@ -10,6 +10,7 @@ This repo syncs my custom Claude skills between my laptop and my home PC.
 |---|---|
 | [brainrot](skills/brainrot/SKILL.md) | Opens TikTok or Reels while Claude works and closes it when the turn ends |
 | [circuit-maker](skills/circuit-maker/SKILL.md) | Makes a wiring guide page for an electronics circuit |
+| [justbuild](skills/justbuild/SKILL.md) | Makes a 3D model with only Try it and manufacturing checks, no other extras |
 | [lazy](skills/lazy/SKILL.md) | Makes code look hand-written by a slightly lazy human |
 | [lecture-explainer](skills/lecture-explainer/SKILL.md) | Turns a lecture and its solved assignments into one study page |
 | [lecture-summarizer](skills/lecture-summarizer/SKILL.md) | Turns lecture slides into an interactive HTML revision deck |
