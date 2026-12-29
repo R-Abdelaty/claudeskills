@@ -30,6 +30,16 @@ window.deckCheck = async () => {
       const small = T.filter(t => parseFloat(getComputedStyle(t).fontSize) * k < 11); if (small.length) say(`${small.length} diagram labels under 11px, e.g. ${name(small[0])}`);
       B.forEach((a, i) => B.slice(i + 1).forEach((b, j) => { const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (w > 3 && h > Math.min(a.height, b.height) * .35) say(`labels overlap: ${name(T[i])} and ${name(T[i + 1 + j])}`); }));
     }
+    // short names drawn in a diagram that the slide's own words never mention: "who is w?"
+    if (!s.dataset.role) {
+      const c = s.cloneNode(true); c.querySelectorAll('svg,script').forEach(x => x.remove());
+      const names = t => t.match(/\b(?:[A-Za-z]\d{0,2}|[A-Z]{2,5}\d?)\b/g) || [], known = new Set(names(c.textContent)), skip = /^(?:[aAI]|AND|OR|NOT|XOR|OK)$/;
+      const lost = [...new Set([...s.querySelectorAll('svg text')].flatMap(t => names(t.textContent)))].filter(n => !known.has(n) && !skip.test(n));
+      // t0, t1, t2, t3 is one question, not four
+      const stem = n => n.replace(/\d+$/, ''), row = n => /\d$/.test(n) ? lost.filter(m => /\d$/.test(m) && stem(m) == stem(n)) : [];
+      const ask = [...new Set(lost.map(n => row(n).length > 2 ? `${row(n)[0]}…${row(n).at(-1)}` : n))];
+      if (ask.length) say(`who is ${ask.slice(0, 8).join(' / ')}? In the diagram, not in the text`);
+    }
     for (const i of s.querySelectorAll('img')) if (!i.naturalWidth) say('an image did not load');
     if (!s.dataset.role) { const c = s.cloneNode(true); c.querySelectorAll('svg,button,script').forEach(x => x.remove()); const n = c.textContent.trim().split(/\s+/).length; if (n > 130) say(`${n} words; aim for about 80`); }
   }

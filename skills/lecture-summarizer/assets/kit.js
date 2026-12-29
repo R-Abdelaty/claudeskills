@@ -13,6 +13,9 @@ DRAWING: every function returns an SVG string; join them and set svg.innerHTML.
   hit(id,inner,name)                               makes a drawing clickable; pad it with a transparent shape
   onHit(svg,fn)                                    fn(id) on click, Enter or Space
   onDrag(svg,fn)                                   fn(id,x,y) while dragging a hit, in viewBox units
+  link(el,fn)                                      linked views. Anything inside el with data-link="id [more ids]" gets class .lit
+                                                   when one of its ids is active. Pointing at it, or tapping to keep it, activates its FIRST id.
+                                                   fn(id|null) updates a caption; it must not redraw. Returns {mark,clear}: call mark() after a redraw.
 
 DECK
   slides({onChange(i,section,sections)})           routing, arrow keys, #hash, Ctrl K search. Draw your own navigation in onChange.
@@ -75,6 +78,27 @@ window.Kit = (() => {
     for (const t of ['pointerup', 'pointercancel']) svg.addEventListener(t, () => id = null);
   };
 
+  const link = (el, fn = () => {}) => {
+    let hov = null, pin = null;
+    const ids = e => e.dataset.link.split(' '), of = e => { const n = e.target.closest('[data-link]'); return n && el.contains(n) ? ids(n)[0] : null; };
+    const mark = () => {
+      const on = hov ?? pin, seen = new Set();
+      $$('[data-link]', el).forEach(e => {
+        const l = ids(e); e.classList.toggle('lit', on != null && l.includes(on));
+        if (!seen.has(l[0])) { seen.add(l[0]); if (!e.hasAttribute('tabindex')) e.setAttribute('tabindex', '0'); }
+      });
+      fn(on);
+    };
+    const over = id => { if (id !== hov) { hov = id; mark(); } }, keep = id => { if (id != null) { pin = pin == id ? null : id; mark(); } };
+    el.addEventListener('pointerover', e => { if (e.pointerType != 'touch') over(of(e)); });
+    el.addEventListener('pointerleave', () => over(null));
+    el.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) over(of(e)); });
+    el.addEventListener('focusout', () => over(null));
+    el.addEventListener('click', e => keep(of(e)));
+    el.addEventListener('keydown', e => { if ((e.key == 'Enter' || e.key == ' ') && e.target.matches('[data-link]')) { e.preventDefault(); keep(of(e)); } });
+    mark(); return {mark, clear() { hov = pin = null; mark(); }};
+  };
+
   let sec = [], cur = 0, cb = () => {};
   const go = t => {
     const i = typeof t == 'string' ? sec.findIndex(s => s.id == t) : t; if (i < 0) return;
@@ -107,5 +131,5 @@ window.Kit = (() => {
     b.onclick = () => { a.hidden = !a.hidden; b.textContent = a.hidden ? show : hide; };
     $('[data-next]', el).onclick = () => { i = (i + 1) % list.length; draw(); }; draw();
   };
-  return {$, $$, style, text, rect, circle, line, path, arrow, node, edge, loop, plot, hit, onHit, onDrag, slides, go, cards};
+  return {$, $$, style, text, rect, circle, line, path, arrow, node, edge, loop, plot, hit, onHit, onDrag, link, slides, go, cards};
 })();

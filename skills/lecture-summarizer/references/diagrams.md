@@ -30,7 +30,11 @@ What these have in common:
 - **Nesting and reuse:** a machine inside a machine, or a method feeding another.
 - **A still picture** when motion adds nothing. Not every slide needs a button.
 
-One lesson per diagram. If it needs instructions, it is too complicated. Default to the lecture's own example when it has one.
+- **Two linked views:** the same thing in two forms, such as gates and their equation, a table and its K-map, or steps and the circuit that runs them. Pointing at a part of one lights up its match in the other, and a line below says what it is with its current value. `Kit.link` does this. Prefer it whenever a lecture turns one form into another, because that step is where students get lost.
+
+One lesson per diagram. If it needs instructions, it is too complicated. Default to the lecture's own example when it has one, and **draw in the course's own notation**: a DFA as circles and arrows, a Turing machine as a tape. An invented picture is one more thing to decode. If an unusual form can't be avoided, such as the CYK triangle, say how to read one cell of it.
+
+**Always show the result.** A machine that moves needs its output on screen, not just its state: the value now, and a row of past inputs with the outputs lined up under them, so cause and effect can be read off.
 
 By subject, as a nudge only:
 - **Theory:** tape and state steppers, parse trees, marking, splitting a string for pumping
@@ -48,6 +52,7 @@ Use inline SVG with `assets/kit.js`. Use canvas only for pixels and dense plots.
 - Keep state in plain variables with one `draw()` that rebuilds the SVG from them. Every control changes state and calls `draw()`.
 - Give `Kit.hit` areas generous transparent padding so they can be tapped.
 - A worked figure from the lecture can be computed on live: load the crop into a canvas and edit its pixels (data URIs allow `getImageData`).
+- For linked views, give each part `data-link="its-id"`, plus the ids of any larger parts that contain it, and style `.lit`. Clicking keeps a part lit, which is also how it works on a phone.
 - Animate only when the movement is the point, and respect `prefers-reduced-motion`.
 
 ## Mistakes that have happened
@@ -55,5 +60,10 @@ Use inline SVG with `assets/kit.js`. Use canvas only for pixels and dense plots.
 - A label sat on an arrow, or only collided in the final state.
 - A drawing spilled out of its area into the text.
 - The diagram was cropped to a third of its height on a phone, because its row was allowed to shrink. Give it `aspect-ratio` and `max-content` rows on small screens.
+- A diagram tracked the state but never showed the output, so nobody could see what the machine was for.
+- A K-map stood alone. Its 1s looked random until the state table was put under it.
+- A recipe gave the steps and the code but not the shift register that runs them.
+- Letters on the wires (w, c9, z) were never explained.
+- A line ran through the label of the line next to it. `deckCheck` can't see this.
 - Crossed-out text on the traps slide couldn't be read.
 - A caption said "always one of three things" when the next slides showed a fourth.
